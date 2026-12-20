@@ -90,3 +90,73 @@ The organizer relationship is separate from attendance. An organizer is linked t
 [EventHive ERD (diagrams.net)](https://viewer.diagrams.net/?highlight=0000ff&nav=1&title=EventHive-ERD#Uhttps%3A%2F%2Fgist.githubusercontent.com%2Fiammahir2020%2Fcffea15f9e67f47131d75bf1f352c884%2Fraw%2Feventhive-erd.drawio)
 
 The diagram shows every field with its PostgreSQL type, the primary and foreign keys, the unique, required, default and range rules, and the three relationships with their 1 and N ends labelled.
+
+---
+
+## queries.sql Explanation
+
+The four queries are in `queries.sql`, in order, each labelled `-- Query 1` to `-- Query 4`. Each one returns exactly the column names the assignment asks for, and all four were checked against the sample data and expected results.
+
+---
+
+### Query 1: INNER JOIN
+Requirement:  
+Show every booking with the attendee's name, the event ID and title, the number of tickets, the original total and the status, ordered by booking ID.
+
+Explanation:  
+`bookings` is joined to `users` through `attendee_id` and to `events` through `event_id`, both with INNER JOIN.
+The foreign keys guarantee that every booking has a matching user and event, so no booking is dropped by the joins.
+There is no filter on status, so cancelled bookings are included. `total_price` comes straight from the booking, so it shows the amount charged at booking time, not today's price.
+
+---
+
+### Query 2: NOT EXISTS
+Requirement:  
+Find events that have never received a booking.
+
+Explanation:  
+For each event, the subquery looks for any booking that points to it. NOT EXISTS keeps the event only when nothing is found.
+The subquery doesn't filter by status, so a cancelled booking still counts as history. That's why event 106, whose only booking was cancelled, is left out, and only events 103 and 105 are returned.
+
+---
+
+### Query 3: WHERE, AND, ORDER BY
+Requirement:  
+List tech events that still have at least one seat and start on or after 1 February 2027 at 09:00 Dhaka time.
+
+Explanation:  
+Three conditions are combined with AND: the category is `tech`, `available_seats` is above zero, and `date` is on or after the fixed timestamp `2027-02-01 09:00:00+06`.
+`>=` includes event 103, which starts exactly at the cutoff. Event 104 starts later but is sold out, so it is filtered out.
+The cutoff is a fixed value rather than `NOW()`, so the result doesn't depend on the day the query runs. Results are sorted by start time, then by event ID.
+
+---
+
+### Query 4: WHERE, GROUP BY, HAVING, COUNT, SUM
+Requirement:  
+For events with more than two confirmed bookings, show the number of confirmed bookings, the tickets sold and the revenue, highest revenue first.
+
+Explanation:  
+WHERE removes cancelled bookings first, because WHERE filters individual rows before grouping.
+GROUP BY event ID makes one group per event, which keeps events 101 and 104 apart even though both are called "SQL Bootcamp".
+COUNT gives the number of confirmed bookings and SUM gives the tickets sold and the revenue. Revenue adds up the stored `total_price`, so it uses the price at booking time.
+HAVING then keeps only groups with more than two bookings, because HAVING filters groups after they are counted. Event 102 sold five tickets but has only two confirmed bookings, so it doesn't qualify.
+Results are sorted by revenue (highest first), then by event ID, so 101 comes before 107 when both earn 3000.00.
+
+---
+
+## Key Features
+- Three-table design with primary keys, foreign keys, and unique, required, default and range rules
+- Ticket price stored on each booking at booking time, so later price changes don't affect past totals or revenue
+- Cancelled bookings kept as history but left out of sales and revenue
+- Queries use INNER JOIN, NOT EXISTS, WHERE, ORDER BY, GROUP BY, HAVING, COUNT and SUM
+- Tested in PostgreSQL against the sample dataset (5 users, 7 events, 15 bookings)
+
+---
+
+## Viva Video
+VIVA_VIDEO_LINK_HERE
+
+---
+
+## Conclusion
+EventHive models an event booking platform with three related tables. The schema keeps seat counts, prices and booking history consistent, and the four queries turn that data into the reports an organizer needs.
