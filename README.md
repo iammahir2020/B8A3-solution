@@ -154,7 +154,10 @@ Results are sorted by revenue (highest first), then by event ID, so 101 comes be
 ---
 
 ## Viva Video
-VIVA_VIDEO_LINK_HERE
+- [Question 1: Primary keys](https://drive.google.com/file/d/1xMtsO1f0dIq2MSEcoNz3jEkZodD7vTJS/view?usp=sharing)
+- [Question 2: Foreign keys](https://drive.google.com/file/d/1l9SuMOVDGUxN4_LgkDcRcWyfum0-TlTO/view?usp=sharing)
+- [Question 3: WHERE vs HAVING](https://drive.google.com/file/d/1-vELUkcgZj_cCwSYWOyxCTT_w7XAX7Wa/view?usp=sharing)
+- [Question 4: INNER JOIN vs LEFT JOIN](https://drive.google.com/file/d/1r9ml_rNddvIiCm04liH8xJh4YFM7P3Ja/view?usp=sharing)
 
 ---
 
