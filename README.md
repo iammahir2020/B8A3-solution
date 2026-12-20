@@ -69,3 +69,24 @@ Attributes:
 - created_at, updated_at
 
 A confirmed booking reduces the event's available_seats by tickets_booked, and a booking is rejected if there are too few seats. Cancelling gives the seats back. A cancelled booking can't be confirmed again.
+
+---
+
+## Table Relationships
+
+| Relationship | Forward | Reverse | Meaning |
+|---|:---:|:---:|---|
+| User organizes events (`events.organizer_id → users.id`) | 1:N | N:1 | An organizer can run zero or more events. Each event has exactly one organizer. |
+| User makes bookings (`bookings.attendee_id → users.id`) | 1:N | N:1 | A user can make zero or more bookings. Each booking belongs to one user. |
+| Event receives bookings (`bookings.event_id → events.id`) | 1:N | N:1 | An event can have zero or more bookings. Each booking is for one event. |
+| Users ↔ Events (attendance) | M:N | M:N | A user can attend many events, and an event can have many attendees. The `bookings` table resolves this through the last two relationships and holds the booking details: tickets, total price and status. |
+
+The organizer relationship is separate from attendance. An organizer is linked to their own events through `organizer_id`, and can attend other organizers' events through `bookings` like any other user.
+
+---
+
+## ERD
+
+[EventHive ERD (diagrams.net)](https://viewer.diagrams.net/?highlight=0000ff&nav=1&title=EventHive-ERD#Uhttps%3A%2F%2Fgist.githubusercontent.com%2Fiammahir2020%2Fcffea15f9e67f47131d75bf1f352c884%2Fraw%2Feventhive-erd.drawio)
+
+The diagram shows every field with its PostgreSQL type, the primary and foreign keys, the unique, required, default and range rules, and the three relationships with their 1 and N ends labelled.
